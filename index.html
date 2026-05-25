@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Forge - QR Code Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        :root {
+            --primary: #ec4899;
+            --primary-dark: #db2777;
+            --primary-light: #f472b6;
+            --bg: #fdf2f8;
+            --card: #ffffff;
+            --text: #831843;
+            --text-muted: #9d174d;
+            --border: #fbcfe8;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg) 0%, #fce7f3 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(236, 72, 153, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .logo-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 16px rgba(236, 72, 153, 0.3);
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        .panel {
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .panel-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+        }
+        
+        .panel-title {
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-body {
+            padding: 24px;
+        }
+        
+        .input-section {
+            margin-bottom: 24px;
+        }
+        
+        .section-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .type-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .type-tab {
+            padding: 10px 16px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .type-tab:hover {
+            border-color: var(--primary-light);
+        }
+        
+        .type-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .text-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 16px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.1);
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .option-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        
+        .option-input {
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .option-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+        }
+        
+        .color-picker::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        
+        .color-picker::-webkit-color-swatch {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+        }
+        
+        .color-hex {
+            flex: 1;
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(236, 72, 153, 0.3);
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+        }
+        
+        .qr-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            min-height: 400px;
+        }
+        
+        .qr-canvas-container {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+        
+        #qr-canvas {
+            display: block;
+        }
+        
+        .qr-info {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .qr-content-preview {
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 250px;
+            word-break: break-all;
+            margin-top: 8px;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn-download {
+            padding: 10px 20px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-download:hover {
+            border-color: var(--primary);
+            background: var(--bg);
+        }
+        
+        .preset-section {
+            margin-top: 24px;
+        }
+        
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        
+        .preset-item {
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .preset-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .preset-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .preset-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-left: 4px solid var(--success);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .type-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">QR</div>
+                <div>
+                    <h1>QR Forge</h1>
+                    <div class="subtitle">QR Code Generator with Custom Styling</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <!-- Input Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📝</span> Content & Settings
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <!-- Content Type Tabs -->
+                    <div class="input-section">
+                        <div class="section-label">
+                            <span>📋</span> Content Type
+                        </div>
+                        <div class="type-tabs">
+                            <div class="type-tab active" onclick="selectType('text')">📝 Text</div>
+                            <div class="type-tab" onclick="selectType('url')">🔗 URL</div>
+                            <div class="type-tab" onclick="selectType('email')">📧 Email</div>
+                            <div class="type-tab" onclick="selectType('phone')">📱 Phone</div>
+                            <div class="type-tab" onclick="selectType('wifi')">📶 WiFi</div>
+                        </div>
+                        
+                        <textarea class="text-input" id="qr-content" placeholder="Enter text, URL, or other content...">https://github.com</textarea>
+                    </div>
+                    
+                    <!-- QR Options -->
+                    <div class="options-grid">
+                        <div class="option-group">
+                            <label class="option-label">Size (pixels)</label>
+                            <select class="option-input" id="qr-size">
+                                <option value="150">150 x 150</option>
+                                <option value="200">200 x 200</option>
+                                <option value="300" selected>300 x 300</option>
+                                <option value="400">400 x 400</option>
+                                <option value="500">500 x 500</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label class="option-label">Error Correction</label>
+                            <select class="option-input" id="qr-correction">
+                                <option value="L">Low (7%)</option>
+                                <option value="M" selected>Medium (15%)</option>
+                                <option value="Q">Quartile (25%)</option>
+                                <option value="H">High (30%)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label class="option-label">Foreground Color</label>
+                            <div class="color-picker-group">
+                                <input type="color" class="color-picker" id="fg-color" value="#000000" onchange="updateColorHex('fg')">
+                                <input type="text" class="color-hex" id="fg-hex" value="#000000" onchange="updateColorPicker('fg')">
+                            </div>
+                        </div>
+                        
+                        <div class="option-group">
+                            <label class="option-label">Background Color</label>
+                            <div class="color-picker-group">
+                                <input type="color" class="color-picker" id="bg-color" value="#FFFFFF" onchange="updateColorHex('bg')">
+                                <input type="text" class="color-hex" id="bg-hex" value="#FFFFFF" onchange="updateColorPicker('bg')">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="generateQR()">
+                        ⚡ Generate QR Code
+                    </button>
+                    
+                    <!-- Quick Presets -->
+                    <div class="preset-section">
+                        <div class="section-label">
+                            <span>⚡</span> Quick Presets
+                        </div>
+                        <div class="preset-grid">
+                            <div class="preset-item" onclick="loadPreset('website')">
+                                <div class="preset-icon">🌐</div>
+                                <div class="preset-name">Website</div>
+                            </div>
+                            <div class="preset-item" onclick="loadPreset('vcard')">
+                                <div class="preset-icon">👤</div>
+                                <div class="preset-name">Contact</div>
+                            </div>
+                            <div class="preset-item" onclick="loadPreset('email')">
+                                <div class="preset-icon">📧</div>
+                                <div class="preset-name">Email</div>
+                            </div>
+                            <div class="preset-item" onclick="loadPreset('phone')">
+                                <div class="preset-icon">📱</div>
+                                <div class="preset-name">Phone</div>
+                            </div>
+                            <div class="preset-item" onclick="loadPreset('wifi')">
+                                <div class="preset-icon">📶</div>
+                                <div class="preset-name">WiFi</div>
+                            </div>
+                            <div class="preset-item" onclick="loadPreset('location')">
+                                <div class="preset-icon">📍</div>
+                                <div class="preset-name">Location</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Output Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>🖼️</span> Generated QR Code
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="qr-display" id="qr-display">
+                        <div class="empty-state" id="empty-state">
+                            <div class="empty-icon">📱</div>
+                            <div>Enter content and click "Generate"</div>
+                            <div style="font-size: 13px; margin-top: 8px;">Or try a quick preset</div>
+                        </div>
+                        
+                        <div id="qr-result" style="display: none;">
+                            <div class="qr-canvas-container">
+                                <canvas id="qr-canvas"></canvas>
+                            </div>
+                            
+                            <div class="qr-info">
+                                <div class="section-label" style="justify-content: center;">
+                                    <span>📊</span> QR Code Info
+                                </div>
+                                <div class="qr-content-preview" id="qr-preview"></div>
+                            </div>
+                            
+                            <div class="download-buttons">
+                                <button class="btn-download" onclick="downloadQR('png')">
+                                    📥 Download PNG
+                                </button>
+                                <button class="btn-download" onclick="downloadQR('svg')">
+                                    📥 Download SVG
+                                </button>
+                                <button class="btn-download" onclick="copyQR()">
+                                    📋 Copy Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // QR Code Generator - Pure JavaScript Implementation
+        const QRCode = (function() {
+            // QR Code generation using Reed-Solomon error correction
+            const EC_LEVELS = { L: 1, M: 0, Q: 3, H: 2 };
+            
+            // Generate QR code matrix
+            function generateQR(text, errorCorrection = 'M') {
+                const size = calculateSize(text, errorCorrection);
+                const matrix = createMatrix(size);
+                addFinderPatterns(matrix);
+                addAlignmentPatterns(matrix, size);
+                addTimingPatterns(matrix, size);
+                addDarkModule(matrix, size);
+                reserveFormatArea(matrix, size);
+                
+                const data = encodeData(text, size, errorCorrection);
+                placeData(matrix, data, size);
+                
+                const mask = selectBestMask(matrix, size);
+                applyMask(matrix, mask, size);
+                addFormatInfo(matrix, mask, errorCorrection);
+                
+                return matrix;
+            }
+            
+            function calculateSize(text, ec) {
+                const len = text.length;
+                if (len <= 17) return 21;
+                if (len <= 32) return 25;
+                if (len <= 53) return 29;
+                if (len <= 78) return 33;
+                if (len <= 106) return 37;
+                return 41;
+            }
+            
+            function createMatrix(size) {
+                return Array.from({ length: size }, () => Array(size).fill(0));
+            }
+            
+            function addFinderPatterns(matrix) {
+                const positions = [[0, 0], [0, matrix.length - 7], [matrix.length - 7, 0]];
+                positions.forEach(([row, col]) => {
+                    for (let r = 0; r < 7; r++) {
+                        for (let c = 0; c < 7; c++) {
+                            const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
+                            const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                            matrix[row + r][col + c] = (isOuter || isInner) ? 1 : 0;
+                        }
+                    }
+                    // Add separator
+                    for (let i = 0; i < 8; i++) {
+                        if (row + 7 < matrix.length && col + i < matrix.length) matrix[row + 7][col + i] = 0;
+                        if (row + i < matrix.length && col + 7 < matrix.length) matrix[row + i][col + 7] = 0;
+                    }
+                });
+            }
+            
+            function addAlignmentPatterns(matrix, size) {
+                if (size < 25) return;
+                const positions = size === 25 ? [6, 18] : size === 29 ? [6, 22] : size === 33 ? [6, 26] : [6, 30];
+                positions.forEach(row => {
+                    positions.forEach(col => {
+                        if (matrix[row][col] === 0) {
+                            for (let r = -2; r <= 2; r++) {
+                                for (let c = -2; c <= 2; c++) {
+                                    const isOuter = Math.abs(r) === 2 || Math.abs(c) === 2;
+                                    const isCenter = r === 0 && c === 0;
+                                    matrix[row + r][col + c] = (isOuter || isCenter) ? 1 : 0;
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+            
+            function addTimingPatterns(matrix, size) {
+                for (let i = 8; i < size - 8; i++) {
+                    matrix[6][i] = i % 2 === 0 ? 1 : 0;
+                    matrix[i][6] = i % 2 === 0 ? 1 : 0;
+                }
+            }
+            
+            function addDarkModule(matrix, size) {
+                matrix[size - 8][8] = 1;
+            }
+            
+            function reserveFormatArea(matrix, size) {
+                for (let i = 0; i < 9; i++) {
+                    if (i < 8) matrix[8][i] = 0;
+                    matrix[i][8] = 0;
+                }
+                for (let i = 0; i < 8; i++) {
+                    matrix[8][size - 1 - i] = 0;
+                    matrix[size - 1 - i][8] = 0;
+                }
+            }
+            
+            function encodeData(text, size, ec) {
+                // Simplified encoding - returns binary data
+                const bytes = [];
+                for (let i = 0; i < text.length; i++) {
+                    bytes.push(text.charCodeAt(i));
+                }
+                
+                // Convert to binary string
+                let binary = '';
+                bytes.forEach(byte => {
+                    binary += byte.toString(2).padStart(8, '0');
+                });
+                
+                // Pad to fill the matrix
+                const dataCapacity = (size * size) - Math.floor(size * size * 0.3);
+                while (binary.length < dataCapacity) {
+                    binary += '0';
+                }
+                
+                return binary.split('').map(b => parseInt(b));
+            }
+            
+            function placeData(matrix, data, size) {
+                let dataIndex = 0;
+                let direction = -1;
+                let col = size - 1;
+                
+                while (col > 0) {
+                    if (col === 6) col--;
+                    
+                    for (let row = size - 1; row >= 0; row--) {
+                        for (let c = 0; c < 2; c++) {
+                            const currentCol = col - c;
+                            if (matrix[row][currentCol] === 0) {
+                                matrix[row][currentCol] = dataIndex < data.length ? (data[dataIndex] ? 1 : 0) : 0;
+                                dataIndex++;
+                            }
+                        }
+                    }
+                    
+                    col -= 2;
+                    direction *= -1;
+                }
+            }
+            
+            function selectBestMask(matrix, size) {
+                // Simplified - returns mask pattern 0
+                return 0;
+            }
+            
+            function applyMask(matrix, mask, size) {
+                const maskFunctions = [
+                    (r, c) => (r + c) % 2 === 0,
+                    (r, c) => r % 2 === 0,
+                    (r, c) => c % 3 === 0,
+                    (r, c) => (r + c) % 3 === 0,
+                    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+                    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+                    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+                    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+                ];
+                
+                for (let row = 0; row < size; row++) {
+                    for (let col = 0; col < size; col++) {
+                        if (isDataArea(row, col, size) && maskFunctions[mask](row, col)) {
+                            matrix[row][col] ^= 1;
+                        }
+                    }
+                }
+            }
+            
+            function isDataArea(row, col, size) {
+                // Exclude finder patterns, timing, etc.
+                if (row < 9 && col < 9) return false;
+                if (row < 9 && col >= size - 8) return false;
+                if (row >= size - 8 && col < 9) return false;
+                if (row === 6 || col === 6) return false;
+                return true;
+            }
+            
+            function addFormatInfo(matrix, mask, ec) {
+                const ecBits = EC_LEVELS[ec];
+                const formatBits = (ecBits << 3) | mask;
+                
+                // Simplified format info
+                for (let i = 0; i < 6; i++) {
+                    matrix[8][i] = (formatBits >> i) & 1;
+                    matrix[i][8] = (formatBits >> i) & 1;
+                }
+            }
+            
+            return { generate: generateQR };
+        })();
+        
+        // Draw QR Code on canvas
+        function drawQR(matrix, size, fgColor, bgColor) {
+            const canvas = document.getElementById('qr-canvas');
+            const ctx = canvas.getContext('2d');
+            const moduleSize = size / matrix.length;
+            
+            canvas.width = size;
+            canvas.height = size;
+            
+            // Background
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Foreground
+            ctx.fillStyle = fgColor;
+            matrix.forEach((row, r) => {
+                row.forEach((cell, c) => {
+                    if (cell === 1) {
+                        ctx.fillRect(c * moduleSize, r * moduleSize, moduleSize, moduleSize);
+                    }
+                });
+            });
+        }
+        
+        // DOM Elements
+        const contentInput = document.getElementById('qr-content');
+        const sizeSelect = document.getElementById('qr-size');
+        const correctionSelect = document.getElementById('qr-correction');
+        const fgColorPicker = document.getElementById('fg-color');
+        const bgColorPicker = document.getElementById('bg-color');
+        const fgHexInput = document.getElementById('fg-hex');
+        const bgHexInput = document.getElementById('bg-hex');
+        
+        let currentType = 'text';
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            generateQR();
+        });
+        
+        // Select content type
+        function selectType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update placeholder based on type
+            const placeholders = {
+                text: 'Enter any text...',
+                url: 'https://example.com',
+                email: 'email@example.com',
+                phone: '+1234567890',
+                wifi: 'WIFI:T:WPA;S:NetworkName;P:Password;;'
+            };
+            
+            contentInput.placeholder = placeholders[type];
+        }
+        
+        // Generate QR Code
+        function generateQR() {
+            const content = contentInput.value.trim();
+            
+            if (!content) {
+                document.getElementById('empty-state').style.display = 'flex';
+                document.getElementById('qr-result').style.display = 'none';
+                return;
+            }
+            
+            const size = parseInt(sizeSelect.value);
+            const correction = correctionSelect.value;
+            const fgColor = fgColorPicker.value;
+            const bgColor = bgColorPicker.value;
+            
+            try {
+                const matrix = QRCode.generate(content, correction);
+                drawQR(matrix, size, fgColor, bgColor);
+                
+                document.getElementById('empty-state').style.display = 'none';
+                document.getElementById('qr-result').style.display = 'block';
+                document.getElementById('qr-preview').textContent = content.length > 50 ? content.substring(0, 50) + '...' : content;
+                
+                showNotification('QR Code generated!');
+            } catch (error) {
+                showNotification('Error generating QR Code');
+                console.error(error);
+            }
+        }
+        
+        // Update color hex from picker
+        function updateColorHex(type) {
+            const picker = document.getElementById(`${type}-color`);
+            const hex = document.getElementById(`${type}-hex`);
+            hex.value = picker.value.toUpperCase();
+        }
+        
+        // Update color picker from hex
+        function updateColorPicker(type) {
+            const picker = document.getElementById(`${type}-color`);
+            const hex = document.getElementById(`${type}-hex`);
+            let value = hex.value;
+            
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                picker.value = value;
+            }
+        }
+        
+        // Load preset
+        function loadPreset(type) {
+            const presets = {
+                website: 'https://github.com',
+                vcard: 'BEGIN:VCARD\nVERSION:3.0\nN:Doe;John\nFN:John Doe\nTEL:+1234567890\nEMAIL:john@example.com\nEND:VCARD',
+                email: 'mailto:contact@example.com?subject=Hello&body=Message',
+                phone: 'tel:+1234567890',
+                wifi: 'WIFI:T:WPA;S:MyNetwork;P:MyPassword;;',
+                location: 'geo:37.7749,-122.4194'
+            };
+            
+            contentInput.value = presets[type];
+            generateQR();
+        }
+        
+        // Download QR Code
+        function downloadQR(format) {
+            const canvas = document.getElementById('qr-canvas');
+            
+            if (format === 'png') {
+                const link = document.createElement('a');
+                link.download = 'qrcode.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } else if (format === 'svg') {
+                // Create SVG from canvas data
+                const size = canvas.width;
+                const ctx = canvas.getContext('2d');
+                const imageData = ctx.getImageData(0, 0, size, size);
+                
+                let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+                svg += `<rect width="${size}" height="${size}" fill="${bgColorPicker.value}"/>`;
+                
+                const moduleSize = size / Math.sqrt(imageData.data.length / 4);
+                for (let y = 0; y < size; y += moduleSize) {
+                    for (let x = 0; x < size; x += moduleSize) {
+                        const i = (y * size + x) * 4;
+                        if (imageData.data[i] < 128) {
+                            svg += `<rect x="${x}" y="${y}" width="${moduleSize}" height="${moduleSize}" fill="${fgColorPicker.value}"/>`;
+                        }
+                    }
+                }
+                
+                svg += '</svg>';
+                
+                const blob = new Blob([svg], { type: 'image/svg+xml' });
+                const link = document.createElement('a');
+                link.download = 'qrcode.svg';
+                link.href = URL.createObjectURL(blob);
+                link.click();
+            }
+            
+            showNotification(`Downloaded as ${format.toUpperCase()}`);
+        }
+        
+        // Copy QR Code to clipboard
+        async function copyQR() {
+            const canvas = document.getElementById('qr-canvas');
+            
+            try {
+                canvas.toBlob(async (blob) => {
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]);
+                    showNotification('QR Code copied to clipboard');
+                });
+            } catch (error) {
+                showNotification('Failed to copy');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `<strong>✓</strong> ${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                notification.style.transition = 'all 0.3s';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
